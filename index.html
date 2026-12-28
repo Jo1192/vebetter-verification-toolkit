@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VeBetter Sustainability-Action Verification Toolkit — Prototype</title>
+<style>body{font-family:system-ui,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;line-height:1.5}label{display:block;margin:.8rem 0 .2rem}input,select{width:100%;padding:.5rem;box-sizing:border-box}button{margin-top:1rem;padding:.7rem 1.2rem;font-size:1rem;cursor:pointer}#out{margin-top:1.2rem;padding:1rem;border:1px solid #999;border-radius:8px;white-space:pre-wrap}</style></head>
+<body>
+<h1>VeBetter Sustainability-Action Verification Toolkit</h1>
+<p><strong>Prototype (M1 preview).</strong> Open anti-fraud checks for X2Earn sustainability-action submissions:
+duplicate/replayed evidence, impossible frequency, account-velocity and timestamp plausibility —
+returning a transparent risk score with reasons, never a black box. MIT-licensed, public goods for VeBetterDAO apps.</p>
+<label>Action type</label>
+<select id="action"><option>Recycling drop-off</option><option>Public transport trip</option><option>Reusable cup / bag</option><option>Clean-up participation</option></select>
+<label>Submissions by this account in the last 24 hours</label>
+<input id="freq" type="number" value="1" min="0">
+<label>Evidence image hash (hex, demo)</label>
+<input id="hash" type="text" value="a3f9c21e">
+<label>Hours since the claimed action</label>
+<input id="age" type="number" value="1" min="0">
+<button onclick="verify()">Verify submission</button>
+<div id="out">Result will appear here.</div>
+<script>
+const seenHashes=new Set(["deadbeef","0123abcd"]);
+function verify(){
+  const freq=+document.getElementById('freq').value||0;
+  const hash=document.getElementById('hash').value.trim().toLowerCase();
+  const age=+document.getElementById('age').value||0;
+  let score=0; const reasons=[];
+  if(seenHashes.has(hash)){score+=60;reasons.push("Evidence hash already seen (replayed evidence) +60");}
+  if(freq>10){score+=30;reasons.push("Impossible frequency: "+freq+" submissions/24h +30");}
+  else if(freq>5){score+=15;reasons.push("High account velocity: "+freq+" submissions/24h +15");}
+  if(age>72){score+=10;reasons.push("Stale claim: action claimed "+age+"h ago +10");}
+  if(!hash){score+=20;reasons.push("Missing evidence hash +20");}
+  const verdict=score>=50?"FLAG — hold reward for review":score>=20?"REVIEW — manual check advised":"PASS — reward can be issued";
+  document.getElementById('out').textContent="Risk score: "+score+"/100\nVerdict: "+verdict+"\nReasons:\n"+(reasons.length?reasons.map(r=>"- "+r).join("\n"):"- No fraud signals detected");
+  if(hash) seenHashes.add(hash);
+}
+</script>
+<p>Roadmap: M1 verifier core + tests · M2 open API + JS/TS SDK · M3 public aggregate dashboard + pilot apps.
+Grant ask: $20,000 in B3TR, milestone-based (Tooling Grant). Contact: endrasetiyadu09@gmail.com · GitHub Jo1192 · X @dogevoyager</p>
+</body></html>
